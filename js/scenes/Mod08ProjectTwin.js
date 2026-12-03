@@ -236,6 +236,14 @@ export class Mod08ProjectTwin {
             <li><strong>KR 3 (효율):</strong> 검사 시간 50% 단축</li>
           </ul>
         </div>
+        <details class="card">
+          <summary class="card-title" style="cursor:pointer">AI 적합 6대 업무 · 이해관계자 · 요구사항</summary>
+          <ul>
+            <li><strong>AI 적합 업무:</strong> 자원배분 어려움, 대용량 처리, 전문가 부족(RT 판독), 예측 가능(고장시점), 반복 예/아니오, 융복합 데이터.</li>
+            <li><strong>이해관계자:</strong> 생산팀장·품질검사원·용접작업자·AI개발자·설비담당·고객사.</li>
+            <li><strong>요구사항:</strong> 기능("~을 한다": 결함 탐지·표시·경보) vs 비기능("얼마나 잘": 재현율 95%+, 0.1초, 비식별화).</li>
+          </ul>
+        </details>
       ` : `
         <div class="card">
           <div class="card-title">${STAGES_6[this.activeStage]} (3D 노드 클릭 가능)</div>

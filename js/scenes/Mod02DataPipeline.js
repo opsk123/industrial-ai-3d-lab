@@ -1,6 +1,3 @@
-import * as THREE from 'three';
-import { addStudioFloor, createGlowingSphere } from '../engine/ThreeHelpers.js';
-
 export class Mod02DataPipeline {
   constructor() {
     this.lab = 'pipeline'; // 'pipeline' | 'quality'
@@ -14,9 +11,7 @@ export class Mod02DataPipeline {
       reliability: 90,
       fairness: 85,
     };
-    this.packets = [];
-    this.radarMesh = null;
-    this.statusText = 'Ⅱ. AI 데이터 이해와 수집 3D 랩';
+    this.statusText = 'Ⅱ. AI 데이터 이해와 수집';
   }
 
   init(mgr) {
@@ -25,86 +20,62 @@ export class Mod02DataPipeline {
   }
 
   buildScene() {
-    const mgr = this.mgr;
-    const scene = mgr.scene;
-    while (scene.children.length > 3) {
-      scene.remove(scene.children[scene.children.length - 1]);
-    }
-    mgr.clickables = [];
-    mgr.clearLabels();
-    this.packets = [];
-    this.radarMesh = null;
-
     if (this.lab === 'pipeline') {
-      mgr.show3D(this.statusText);
-      addStudioFloor(scene, 24, 24);
-      mgr.setCameraPreset([0, 6.2, 12.2], [0, 1.0, 0], false);
-      this._buildPipelineScene(scene, mgr);
+      this._renderPipeline2D(this.mgr);
     } else {
-      this._renderQuality2D(mgr);
+      this._renderQuality2D(this.mgr);
     }
   }
 
-  _buildPipelineScene(scene, mgr) {
-    // Main conveyor belt: x = -6 to +2
-    const belt = new THREE.Mesh(
-      new THREE.BoxGeometry(9.2, 0.24, 2.0),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5, roughness: 0.45 })
-    );
-    belt.position.set(-1.6, 0.25, 0);
-    scene.add(belt);
+  _renderPipeline2D(mgr) {
+    const html = `
+      <div class="stage-2d-card">
+        <div class="stage-2d-title">AI 데이터 가공 흐름 & 데이터 파이프라인</div>
+        <div class="stage-2d-sub">원시 → 원천 → 레이블링 데이터 가공 단계와 수집·처리(${this.processMode === 'realtime' ? '실시간' : '배치'})·저장 구조를 확인하세요.</div>
+        <svg viewBox="0 0 700 280" class="svg-2d">
+          <!-- Step 1: Raw -->
+          <rect x="20" y="24" width="175" height="90" rx="12" fill="#fafafc" stroke="#d92d4b" stroke-width="2" />
+          <text x="107" y="50" text-anchor="middle" fill="#d92d4b" font-size="13" font-weight="700">① 원시 데이터 (Raw)</text>
+          <text x="107" y="72" text-anchor="middle" fill="#333333" font-size="11">가공 전 날것 데이터</text>
+          <text x="107" y="90" text-anchor="middle" fill="#6e6e73" font-size="10.5">(센서 온도, 제품 사진, 문장)</text>
 
-    // 2 Processing Gates: 정제 게이트 & 레이블링 게이트
-    const gates = [
-      { x: -3.2, title: '정제·전처리 게이트', sub: '이상치·오류 제거', color: 0x38bdf8 },
-      { x: 0.2, title: '레이블링·어노테이션', sub: '정답·참값 부착', color: 0x34d399 },
-    ];
-    gates.forEach((g) => {
-      const arch = new THREE.Mesh(
-        new THREE.BoxGeometry(0.45, 1.9, 2.3),
-        new THREE.MeshStandardMaterial({ color: g.color, transparent: true, opacity: 0.28, roughness: 0.2 })
-      );
-      arch.position.set(g.x, 1.2, 0);
-      scene.add(arch);
-      mgr.addLabel(g.title, new THREE.Vector3(g.x, 2.45, 0), g.color === 0x34d399 ? 'accent-emerald' : '');
-    });
+          <line x1="195" y1="69" x2="255" y2="69" stroke="#0066cc" stroke-width="2.5" />
+          <text x="225" y="56" text-anchor="middle" fill="#0066cc" font-size="10.5" font-weight="600">정제·전처리</text>
 
-    mgr.addLabel('① 원시 데이터 (Raw)', new THREE.Vector3(-5.2, 1.5, 0), 'accent-coral');
-    mgr.addLabel('② 원천 데이터 (Source)', new THREE.Vector3(-1.5, 1.5, 0));
-    mgr.addLabel('③ 레이블링 데이터', new THREE.Vector3(1.9, 1.5, 0), 'accent-emerald');
+          <!-- Step 2: Source -->
+          <rect x="255" y="24" width="180" height="90" rx="12" fill="#fafafc" stroke="#0066cc" stroke-width="2" />
+          <text x="345" y="50" text-anchor="middle" fill="#0066cc" font-size="13" font-weight="700">② 원천 데이터 (Source)</text>
+          <text x="345" y="72" text-anchor="middle" fill="#333333" font-size="11">오류·이상치 제거 완료</text>
+          <text x="345" y="90" text-anchor="middle" fill="#6e6e73" font-size="10.5">(학습 적합 형식으로 다듬음)</text>
 
-    // 3 Storage Towers at x = 4.6
-    const storages = [
-      { z: -2.5, title: '관계형 DB (RDB)', desc: '정형 데이터 (행·열)', color: 0x38bdf8 },
-      { z: 0.0, title: 'NoSQL DB', desc: '반정형 (JSON·로그)', color: 0xfbbf24 },
-      { z: 2.5, title: '객체 스토리지', desc: '비정형 (이미지·영상)', color: 0xa78bfa },
-    ];
-    storages.forEach((s) => {
-      const tower = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.65, 0.72, 2.0, 20),
-        new THREE.MeshStandardMaterial({ color: s.color, roughness: 0.3, metalness: 0.4, transparent: true, opacity: 0.85 })
-      );
-      tower.position.set(4.8, 1.0, s.z);
-      scene.add(tower);
-      mgr.addLabel(s.title, new THREE.Vector3(4.8, 2.35, s.z));
-    });
+          <line x1="435" y1="69" x2="495" y2="69" stroke="#1a8f5c" stroke-width="2.5" />
+          <text x="465" y="56" text-anchor="middle" fill="#1a8f5c" font-size="10.5" font-weight="600">레이블링</text>
 
-    // Animated Data Packets (0=Structured, 1=Semi, 2=Unstructured)
-    const shapes = [
-      new THREE.BoxGeometry(0.36, 0.36, 0.36),
-      new THREE.OctahedronGeometry(0.24),
-      new THREE.SphereGeometry(0.24, 16, 16),
-    ];
-    const colors = [0x38bdf8, 0xfbbf24, 0xa78bfa];
-    for (let i = 0; i < 9; i++) {
-      const type = i % 3;
-      const m = new THREE.Mesh(
-        shapes[type],
-        new THREE.MeshStandardMaterial({ color: colors[type], emissive: colors[type], emissiveIntensity: 0.35 })
-      );
-      scene.add(m);
-      this.packets.push({ mesh: m, type, offset: i / 9 });
-    }
+          <!-- Step 3: Labeled -->
+          <rect x="495" y="24" width="185" height="90" rx="12" fill="#fafafc" stroke="#1a8f5c" stroke-width="2" />
+          <text x="587" y="50" text-anchor="middle" fill="#1a8f5c" font-size="13" font-weight="700">③ 레이블링 데이터</text>
+          <text x="587" y="72" text-anchor="middle" fill="#333333" font-size="11">정답(참값)·어노테이션</text>
+          <text x="587" y="90" text-anchor="middle" fill="#6e6e73" font-size="10.5">(정상/불량, 결함 박스)</text>
+
+          <!-- Storage Row -->
+          <rect x="20" y="156" width="200" height="96" rx="12" fill="#ffffff" stroke="#0066cc" stroke-width="1.5" />
+          <text x="120" y="184" text-anchor="middle" fill="#0066cc" font-size="12.5" font-weight="700">관계형 DB (RDB)</text>
+          <text x="120" y="206" text-anchor="middle" fill="#333333" font-size="11">정형 데이터 (행·열·스키마)</text>
+          <text x="120" y="226" text-anchor="middle" fill="#6e6e73" font-size="10.5">엑셀, 성적·설비 센서 DB</text>
+
+          <rect x="250" y="156" width="200" height="96" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="1.5" />
+          <text x="350" y="184" text-anchor="middle" fill="#b45309" font-size="12.5" font-weight="700">NoSQL DB</text>
+          <text x="350" y="206" text-anchor="middle" fill="#333333" font-size="11">반정형 데이터 (태그·키)</text>
+          <text x="350" y="226" text-anchor="middle" fill="#6e6e73" font-size="10.5">JSON, HTML, 로그 파일</text>
+
+          <rect x="480" y="156" width="200" height="96" rx="12" fill="#ffffff" stroke="#6e6e73" stroke-width="1.5" />
+          <text x="580" y="184" text-anchor="middle" fill="#1d1d1f" font-size="12.5" font-weight="700">객체 스토리지</text>
+          <text x="580" y="206" text-anchor="middle" fill="#333333" font-size="11">비정형 데이터 (규칙 없음)</text>
+          <text x="580" y="226" text-anchor="middle" fill="#6e6e73" font-size="10.5">이미지, 영상, 음성 파일</text>
+        </svg>
+      </div>
+    `;
+    mgr.show2D(html, 'Ⅱ. 데이터 가공·파이프라인 2D');
   }
 
   _renderQuality2D(mgr) {
@@ -155,27 +126,10 @@ export class Mod02DataPipeline {
     mgr.show2D(html, 'Ⅱ. 데이터 품질 6대 기준 2D 레이더');
   }
 
-  update(_dt, elapsed) {
-    if (this.lab === 'pipeline') {
-      const speed = this.processMode === 'realtime' ? 0.18 : 0.1;
-      this.packets.forEach((p) => {
-        let prog = (elapsed * speed + p.offset) % 1;
-        if (this.processMode === 'batch') {
-          prog = Math.floor(prog * 5) / 5 + (prog % 0.2) * 0.25;
-        }
-        const x = -5.8 + prog * 10.6;
-        const targetZ = p.type === 0 ? -2.5 : p.type === 1 ? 0 : 2.5;
-        const z = x > 2.0 ? THREE.MathUtils.lerp(0, targetZ, Math.min(1, (x - 2.0) / 2.8)) : 0;
-        p.mesh.position.set(x, 0.65 + Math.sin(elapsed * 4 + p.offset * 10) * 0.04, z);
-        p.mesh.rotation.y = elapsed * 1.5;
-      });
-    }
-  }
-
   getSidebarConfig(refresh) {
     const techDesc = {
       ETL: '내부 정형 DB(성적·설비 센서 DB)에서 추출(Extract) → 변환(Transform) → 적재(Load).',
-      '크롤링': '웹페이지에서 원하는 정보를 자동 수집 (외부 데이터 수집).',
+      '크롤링': '웹페이지에서 원하는 정보를 자동 수집 (뉴스·상품 가격 등 외부 데이터 수집).',
       'Open API': '공공데이터포털 등 공개 인터페이스로 정해진 요청 방식에 따라 수집.',
       '로그 수집기': '웹서버·공장 설비 온도/진동 로그를 실시간 자동 수집.',
       '크라우드 소싱': '다수의 인력이 사진 라벨링 등 단순 작업을 분담해 대량 구축.',
@@ -192,40 +146,31 @@ export class Mod02DataPipeline {
     return {
       unitTag: 'UNIT Ⅱ · AI 데이터 이해와 수집',
       title: 'AI 데이터 이해와 수집',
-      subtitle: '원시→원천→레이블링 가공, 데이터 파이프라인, 데이터 품질 6대 기준',
+      subtitle: '데이터 가공·분류, 수집 기술 & 파이프라인, 품질 6대 기준과 무결성',
       labs: [
-        { id: 'pipeline', label: '3D 데이터 파이프라인' },
+        { id: 'pipeline', label: '데이터 가공 · 파이프라인' },
         { id: 'quality', label: '품질 6대 기준 시뮬레이터' },
       ],
       activeLab: this.lab,
-      onLabChange: (id) => {
-        this.lab = id;
-        this.buildScene();
-        refresh();
-      },
+      onLabChange: (id) => { this.lab = id; this.buildScene(); refresh(); },
       html: this.lab === 'pipeline' ? `
         <div class="card">
-          <div class="card-title">수집 기술 선택</div>
+          <div class="card-title">수집 기술 선택 (5종)</div>
           <div class="btn-grid" style="margin-bottom:8px">
             ${Object.keys(techDesc).map((t) => `<button class="ctrl-btn ${this.collectTech === t ? 'active' : ''}" data-tech="${t}">${t}</button>`).join('')}
           </div>
           <p>${techDesc[this.collectTech]}</p>
         </div>
-        <div class="card">
-          <div class="card-title">처리 방식 비교</div>
-          <div class="btn-grid">
-            <button class="ctrl-btn ${this.processMode === 'realtime' ? 'active' : ''}" data-mode="realtime">실시간 처리 (즉시)</button>
-            <button class="ctrl-btn ${this.processMode === 'batch' ? 'active' : ''}" data-mode="batch">배치 처리 (모아 처리)</button>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-title">데이터 형태별 저장소</div>
+        <details class="card" open>
+          <summary class="card-title" style="cursor:pointer">통계학적 변수 구분 & 저장 형태</summary>
           <ul>
-            <li><strong style="color:#38bdf8">정형 (큐브):</strong> 행·열 스키마, 엑셀/설비 DB → RDB</li>
-            <li><strong style="color:#fbbf24">반정형 (팔면체):</strong> 태그·키 구조, JSON/로그 → NoSQL</li>
-            <li><strong style="color:#a78bfa">비정형 (구체):</strong> 스키마 없음, 이미지/영상/음성 → 객체 스토리지</li>
+            <li><strong>범주형 - 명목형:</strong> 순서 없음 (재질, 결함 종류, 부서명)</li>
+            <li><strong>범주형 - 순위형:</strong> 순서 있음 (품질 등급, 만족도, 위험 등급)</li>
+            <li><strong>수치형 - 연속형:</strong> 연속 값 (온도, 키, 몸무게)</li>
+            <li><strong>수치형 - 이산형:</strong> 셀 수 있음 (불량품·기공 개수, 고장 횟수)</li>
+            <li><strong>출처별:</strong> 내부(사내 문서·공장 센서) vs 외부(공공데이터·SNS)</li>
           </ul>
-        </div>
+        </details>
       ` : `
         <div class="card">
           <div class="card-title">데이터 품질 특성 6대 기준 (NCS) 조절</div>
@@ -239,15 +184,12 @@ export class Mod02DataPipeline {
           </div>
         </div>
         <div class="callout">
-          <strong>데이터 무결성(Data Integrity):</strong> 데이터가 현실과 정확하고 완전하게 일치하는 특성입니다. 무결성이 훼손되면 AI는 잘못된 규칙을 학습합니다.
+          <strong>원천 데이터 정합성 검증 & 무결성:</strong> 텍스트(문장분리·오탈자·개인정보), 음성(음량·소음), 이미지(흔들림·잘림·해상도), 영상(길이·품질)을 검증해 <strong>데이터 무결성(Data Integrity)</strong>을 보장해야 합니다.
         </div>
       `,
       bind: (container) => {
         container.querySelectorAll('[data-tech]').forEach((b) => {
           b.addEventListener('click', () => { this.collectTech = b.dataset.tech; refresh(); });
-        });
-        container.querySelectorAll('[data-mode]').forEach((b) => {
-          b.addEventListener('click', () => { this.processMode = b.dataset.mode; refresh(); });
         });
         container.querySelectorAll('[data-q]').forEach((inp) => {
           inp.addEventListener('input', (e) => {

@@ -232,6 +232,16 @@ export class Mod05DeepLearning {
             σ(z) = ${(prob * 100).toFixed(1)}% (${prob > 0.5 ? '불량 판정' : '정상 판정'})
           </div>
         </div>
+        <details class="card">
+          <summary class="card-title" style="cursor:pointer">활성화 함수 4종 & 손실 함수 매핑</summary>
+          <ul>
+            <li><strong>계단 함수:</strong> 0/1 출력 (초기 퍼셉트론)</li>
+            <li><strong>시그모이드:</strong> 0~1 확률 (이진 분류 출력층 + 이진 교차 엔트로피)</li>
+            <li><strong>ReLU:</strong> 0 이하는 0, 양수 그대로 (대부분의 은닉층)</li>
+            <li><strong>소프트맥스:</strong> 확률 합=1 (다중 분류 출력층 + 범주형 교차 엔트로피)</li>
+            <li><strong>회귀:</strong> 연속 숫자 예측 (MSE 손실)</li>
+          </ul>
+        </details>
       ` : `
         <div class="card">
           <div class="card-title">학습률(Learning Rate) & 경사 하강</div>
@@ -252,6 +262,15 @@ export class Mod05DeepLearning {
         <div class="callout">
           <strong>옵티마이저 & 학습 인자:</strong> Adam은 모멘텀(방향 관성)과 RMSProp(보폭 조절)을 결합한 대표 옵티마이저입니다. 학습 곡선에서 검증 손실이 오르기 시작하면 <strong>조기 종료(Early Stopping)</strong>를 적용합니다.
         </div>
+        <details class="card">
+          <summary class="card-title" style="cursor:pointer">하이퍼파라미터 · 과대적합 방지 · 5-겹 교차검증</summary>
+          <ul>
+            <li><strong>반복(Iteration):</strong> 사진 1,200장 ÷ 배치 100 = 1에포크당 12회, 20에포크 = 총 240회 수정.</li>
+            <li><strong>초기화:</strong> Xavier, He 초기화 사용.</li>
+            <li><strong>과대적합 방지 5종:</strong> 데이터 증강, 조기 종료, 드롭아웃, L1·L2 가중치 규제, 모델 단순화.</li>
+            <li><strong>K-겹 교차검증:</strong> 데이터를 K묶음으로 나누어 K번 학습·평가 후 평균(적은 불량 데이터에 유용).</li>
+          </ul>
+        </details>
       `,
       bind: (container) => {
         const sa = container.querySelector('#btn-spec-a');

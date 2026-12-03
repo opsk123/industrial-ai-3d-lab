@@ -238,6 +238,14 @@ export class Mod06VisionAI {
           <p><strong>2×2 최대 풀링(스트라이드 2):</strong> 특징 맵 크기를 절반으로 축소(26×26 → 13×13)하며 위치 변화에 강인해집니다.</p>
           <p style="margin-top:6px"><strong>전이 학습:</strong> 수백만 장으로 사전 학습된 ResNet·YOLO를 불러와 현장 불량 사진으로 추가 학습합니다.</p>
         </div>
+        <details class="card">
+          <summary class="card-title" style="cursor:pointer">텐서(Tensor) 0~3차원 & mAP · FPS 기준</summary>
+          <ul>
+            <li><strong>0D 스칼라:</strong> 배관 압력 350 / <strong>1D 벡터:</strong> [전류, 전압, 속도]</li>
+            <li><strong>2D 행렬:</strong> 흑백 이미지(높이×너비) / <strong>3D 텐서:</strong> 컬러(높이×너비×3)</li>
+            <li><strong>mAP / FPS:</strong> 기공(0.80)·균열(0.70)·언더컷(0.60) 평균 mAP=0.70 / 초당 4개 통과 라인은 최소 4 FPS 이상 필요.</li>
+          </ul>
+        </details>
       ` : `
         <div class="card">
           <div class="card-title">비전 AI 7대 과업 전환</div>

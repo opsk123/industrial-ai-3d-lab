@@ -274,6 +274,15 @@ export class Mod03EdaPreprocess {
               <div class="metric-box coral"><div class="m-label">이상치 (4개)</div><div class="m-val">37, 39, 60, 61</div></div>
             </div>
           </div>
+          <details class="card">
+            <summary class="card-title" style="cursor:pointer">GIGO · 전처리 6단계 · 결측치 · 축소 · 증강</summary>
+            <ul>
+              <li><strong>GIGO:</strong> 나쁜 데이터 입력 → 신뢰도 낮은 결과(18% vs 98%).</li>
+              <li><strong>전처리 6단계:</strong> 원시 → 정제 → 통합(날짜·단위·컬럼명 일치) → 변환 → 축소 → AI 학습 데이터.</li>
+              <li><strong>결측치(Null/NaN):</strong> 행·열 삭제 또는 대푯값(평균·중앙·최빈)·무작위·회귀 대체.</li>
+              <li><strong>데이터 축소/증강:</strong> 특성 선택·PCA·표본추출·집계 / 좌우반전·회전·밝기 조절(과적합 방지).</li>
+            </ul>
+          </details>
         ` : this.subMode === 'scaling' ? `
           <div class="card">
             <div class="card-title">스케일링 방식 전환</div>

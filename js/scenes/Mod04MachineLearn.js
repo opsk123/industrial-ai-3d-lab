@@ -244,10 +244,15 @@ export class Mod04MachineLearn {
           <div class="card-title">앙상블 & 비지도학습 요약</div>
           <ul>
             <li><strong>보팅/배깅(랜덤 포레스트):</strong> 여러 모델 병렬 투표·평균</li>
-            <li><strong>부스팅(XGBoost):</strong> 앞 모델의 오차를 다음 모델이 직렬 보완</li>
-            <li><strong>비지도학습:</strong> 정답 없이 군집화·차원축소·연관규칙 발견</li>
+            <li><strong>부스팅(AdaBoost·XGBoost):</strong> 앞 모델의 오차를 다음 모델이 직렬 보완</li>
+            <li><strong>비지도학습:</strong> 정답 없이 군집화·차원축소·연관규칙(빵→우유) 발견</li>
+            <li><strong>강화학습:</strong> 환경-행동-보상/벌점(+10/-5)으로 최적 행동 학습</li>
           </ul>
         </div>
+        <details class="card">
+          <summary class="card-title" style="cursor:pointer">학습 순환 6단계 & 정확도의 함정</summary>
+          <p><strong>순환:</strong> ① 입력 → ② 예측 → ③ 정답 비교 → ④ 오차(손실) 계산 → ⑤ 가중치 수정 → ⑥ 재예측.<br/><strong>정확도의 함정:</strong> 100명 중 1명 희귀병을 모두 정상으로 예측해도 정확도는 99%이므로 반드시 <strong>재현율(Recall)</strong>을 확인해야 합니다.</p>
+        </details>
       ` : this.lab === 'regression' ? `
         <div class="card">
           <div class="card-title">교재 10쪽 회귀 평가 지표 수치 예제</div>

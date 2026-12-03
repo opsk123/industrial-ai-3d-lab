@@ -172,6 +172,14 @@ export class Mod07EthicsXai {
             ${this.deidentify ? '$@계정$으로 보고서 제출 (안전)' : 'welder01@abc.com으로 보고서 제출 (노출)'}
           </div>
         </div>
+        <details class="card">
+          <summary class="card-title" style="cursor:pointer">국가 AI 윤리기준(3대 원칙·10대 요건) & 편향 3종</summary>
+          <ul>
+            <li><strong>3대 기본원칙:</strong> 인간 존엄성, 사회의 공공선, 기술의 합목적성 (최고가치: 인간성).</li>
+            <li><strong>데이터 편향 3종:</strong> 표본(대표성) 편향, 측정 편향(카메라 A/B 차이), 레이블 편향(검사원 기준 상이).</li>
+            <li><strong>생성형 AI 4원칙:</strong> 환각(Hallucination) 원본 검증, 기밀·도면 입력 금지, 출처 밝히기, 최종 책임은 사람.</li>
+          </ul>
+        </details>
       ` : `
         <div class="card">
           <div class="card-title">운영 중 환경 변화 (Data Drift)</div>

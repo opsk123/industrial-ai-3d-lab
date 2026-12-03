@@ -1,15 +1,12 @@
-import * as THREE from 'three';
-import { addStudioFloor, createGlowingSphere } from '../engine/ThreeHelpers.js';
-
 const TIMELINE = [
-  { year: 1950, y: 0.8, label: '1950 튜링 테스트', phase: '태동', desc: '앨런 튜링이 "기계는 생각할 수 있는가?" 질문과 튜링 테스트 제안' },
-  { year: 1956, y: 2.3, label: '1956 다트머스 · AI 명명', phase: '1차 봄', desc: '존 매카시가 인공지능(AI) 용어 공식 사용, 1958 로젠블랫 퍼셉트론' },
-  { year: 1969, y: 0.4, label: '1969 XOR 한계 (1차 겨울)', phase: '1차 겨울', desc: '민스키·페퍼트가 단층 퍼셉트론의 XOR 비선형 문제 한계 지적' },
-  { year: 1982, y: 2.6, label: '1980s 전문가 시스템 · 역전파', phase: '2차 봄', desc: '규칙 기반 전문가 시스템과 1986 루멜하트·힌튼 오류 역전파' },
-  { year: 1990, y: 0.5, label: '1987~93 규칙 한계 (2차 겨울)', phase: '2차 겨울', desc: '수작업 규칙 유지비·예외 상황 표현 한계 및 하드웨어 제약' },
-  { year: 2012, y: 3.4, label: '2012 AlexNet (딥러닝)', phase: '3차 봄', desc: '빅데이터+GPU로 ImageNet 우승, 딥러닝 시대 개막' },
-  { year: 2016, y: 4.1, label: '2016 AlphaGo', phase: '3차 봄', desc: '이세돌 9단 상대 승리로 복잡한 판단 능력 입증' },
-  { year: 2024, y: 5.0, label: '2017~ 생성형 AI (Transformer)', phase: '3차 봄', desc: 'Transformer 기반 ChatGPT·Gemini·Claude 및 오픈소스 Llama 확산' },
+  { year: 1950, y: 0.8, label: '1950 튜링 테스트', phase: '태동', desc: '앨런 튜링이 "기계는 생각할 수 있는가?" 질문과 튜링 테스트(지능의 조작적 정의) 제안' },
+  { year: 1956, y: 2.3, label: '1956 다트머스 · AI 명명', phase: '1차 봄', desc: '존 매카시가 인공지능(AI) 용어 공식 사용, 1958 로젠블랫 퍼셉트론, 1959 아서 새뮤얼 머신러닝' },
+  { year: 1969, y: 0.4, label: '1969 XOR 한계 (1차 겨울)', phase: '1차 겨울', desc: '민스키·페퍼트가 단층 퍼셉트론의 XOR 비선형 문제 한계 지적, 1973 라이트힐 보고서' },
+  { year: 1982, y: 2.6, label: '1980s 전문가 시스템 · 역전파', phase: '2차 봄', desc: '규칙 기반 전문가 시스템과 1986 루멜하트·힌튼·윌리엄스 오류 역전파(원형 1974 폴 워보스)' },
+  { year: 1990, y: 0.5, label: '1987~93 규칙 한계 (2차 겨울)', phase: '2차 겨울', desc: '수작업 규칙 유지비·예외 상황 표현 한계 및 당시 하드웨어·저장장치 제약' },
+  { year: 2012, y: 3.4, label: '2012 AlexNet (딥러닝)', phase: '3차 봄', desc: '2006 힌튼 DBN 이후 빅데이터+GPU로 2012 ImageNet 우승, 딥러닝 시대 개막' },
+  { year: 2016, y: 4.1, label: '2016 AlphaGo', phase: '3차 봄', desc: '구글 딥마인드 알파고가 이세돌 9단 상대 승리로 복잡한 판단 능력 입증' },
+  { year: 2024, y: 5.0, label: '2017~ 생성형 AI (Transformer)', phase: '3차 봄', desc: 'Transformer 기반 ChatGPT·Gemini·Claude·Grok 및 오픈소스 가중치(Llama) 확산' },
 ];
 
 export class Mod01Foundations {
@@ -18,8 +15,7 @@ export class Mod01Foundations {
     this.aiLevel = 'weak';
     this.selectedCase = 0;
     this.selectedYearIdx = 2;
-    this.statusText = 'Ⅰ. 산업 인공지능 기초 3D 랩';
-    this.animNodes = [];
+    this.statusText = 'Ⅰ. 산업 인공지능 기초';
   }
 
   init(mgr) {
@@ -28,98 +24,53 @@ export class Mod01Foundations {
   }
 
   buildScene() {
-    const mgr = this.mgr;
-    const scene = mgr.scene;
-    while (scene.children.length > 3) {
-      scene.remove(scene.children[scene.children.length - 1]);
-    }
-    mgr.clickables = [];
-    mgr.clearLabels();
-    this.animNodes = [];
-
     if (this.lab === 'spectrum') {
-      mgr.show3D(this.statusText);
-      addStudioFloor(scene, 24, 24);
-      mgr.setCameraPreset([0, 5.5, 11.5], [0, 1.5, 0], false);
-      this._buildSpectrumScene(scene, mgr);
+      this._renderSpectrum2D(this.mgr);
     } else {
-      this._renderTimeline2D(mgr);
+      this._renderTimeline2D(this.mgr);
     }
   }
 
-  _buildSpectrumScene(scene, mgr) {
-    // AI > ML > DL concentric shells on the left (-3.2, 2.1, 0)
-    const cx = -3.2;
-    const cy = 2.1;
-
-    const aiShell = new THREE.Mesh(
-      new THREE.SphereGeometry(2.1, 32, 32),
-      new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.16, roughness: 0.15, wireframe: false })
-    );
-    aiShell.position.set(cx, cy, 0);
-    scene.add(aiShell);
-
-    const aiWire = new THREE.Mesh(
-      new THREE.SphereGeometry(2.12, 18, 14),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.25 })
-    );
-    aiWire.position.set(cx, cy, 0);
-    scene.add(aiWire);
-
-    const mlShell = new THREE.Mesh(
-      new THREE.SphereGeometry(1.38, 28, 28),
-      new THREE.MeshStandardMaterial({ color: 0x34d399, transparent: true, opacity: 0.3, roughness: 0.2 })
-    );
-    mlShell.position.set(cx, cy, 0);
-    scene.add(mlShell);
-
-    const dlCore = createGlowingSphere(0.72, 0xfb7185, 0.65);
-    dlCore.position.set(cx, cy, 0);
-    scene.add(dlCore);
-
-    this.animNodes.push(aiWire, mlShell, dlCore);
-
-    mgr.addLabel('인공지능 (AI)', new THREE.Vector3(cx, cy + 2.25, 0));
-    mgr.addLabel('머신러닝 (ML)', new THREE.Vector3(cx - 1.3, cy + 1.0, 0.8), 'accent-emerald');
-    mgr.addLabel('딥러닝 (DL)', new THREE.Vector3(cx, cy, 0.85), 'accent-coral');
-
-    // Manufacturing 4 Pillars on the right
-    const pillars = [
-      { title: '1. 장비 이상 조기탐지 (PdM)', sub: '고원금속 · 1시간 전 예측', pos: [2.2, 0, -1.8], color: 0x38bdf8 },
-      { title: '2. 실시간 품질·공정 제어', sub: '(주)켐프 · 불량 32%→5%', pos: [5.0, 0, -1.8], color: 0x34d399 },
-      { title: '3. 품질 이상 탐지·진단', sub: '조선내화 · X-ray 객체인식', pos: [2.2, 0, 1.8], color: 0xfbbf24 },
-      { title: '4. 장비 운영 최적화', sub: '대명씨엔에스 · 생산성 +10%', pos: [5.0, 0, 1.8], color: 0xa78bfa },
+  _renderSpectrum2D(mgr) {
+    const cases = [
+      { title: '1. 장비 이상 조기탐지 (PdM)', company: '고원금속', desc: '무선 진동센서 주파수 대역 분석 → 단조프레스 부품 파손 약 1시간 전 예측' },
+      { title: '2. 실시간 품질·공정 제어', company: '(주)켐프', desc: '도금공정 전류·시간·두께 분석 → 최적 생산 조건 도출, 불량률 32% → 5% 감소' },
+      { title: '3. 품질 이상 탐지·진단', company: '조선내화(주)', desc: '내화물 X-ray 검사 영상 이미지 변환 → 객체 인식 AI로 불량 검출 정확도 향상·시간 단축' },
+      { title: '4. 장비 운영 최적화', company: '대명씨엔에스(주)', desc: '프레스 소리 데이터 주파수 분석 → 금형 수명 예측으로 비가동 감소, 생산성 10% 향상' },
     ];
 
-    pillars.forEach((p, idx) => {
-      const g = new THREE.Group();
-      g.position.set(...p.pos);
-      const isSel = this.selectedCase === idx;
+    const html = `
+      <div class="stage-2d-card">
+        <div class="stage-2d-title">인공지능 · 머신러닝 · 딥러닝 포함 관계 & 제조업 4대 활용 분야</div>
+        <div class="stage-2d-sub">AI ⊃ ML ⊃ DL 포함 구조를 확인하고, 아래 제조업 4대 활용 카드를 클릭해 현장 사례를 살펴보세요.</div>
+        <svg viewBox="0 0 680 210" class="svg-2d" style="margin-bottom:14px">
+          <rect x="20" y="12" width="640" height="186" rx="18" fill="rgba(0,102,204,0.06)" stroke="#0066cc" stroke-width="2" />
+          <text x="42" y="42" fill="#0066cc" font-size="14" font-weight="700">인공지능 (AI, Artificial Intelligence)</text>
+          <text x="42" y="62" fill="#333333" font-size="11.5">사람의 의사결정·문제해결·학습 등 지능 활동을 컴퓨터로 자동화</text>
 
-      const ped = new THREE.Mesh(
-        new THREE.BoxGeometry(1.8, 0.28, 1.8),
-        new THREE.MeshStandardMaterial({ color: isSel ? 0x1e3a5f : 0x1e293b, metalness: 0.5, roughness: 0.4 })
-      );
-      ped.position.y = 0.14;
-      g.add(ped);
+          <rect x="220" y="76" width="420" height="108" rx="14" fill="rgba(26,143,92,0.08)" stroke="#1a8f5c" stroke-width="2" />
+          <text x="240" y="102" fill="#1a8f5c" font-size="13.5" font-weight="700">머신러닝 (ML, 기계학습)</text>
+          <text x="240" y="122" fill="#333333" font-size="11">코드로 명시하지 않은 동작을 데이터로부터 학습 (지도·비지도·강화학습)</text>
 
-      const h = isSel ? 1.55 : 1.1;
-      const machine = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.45, 0.55, h, 16),
-        new THREE.MeshStandardMaterial({
-          color: p.color,
-          emissive: p.color,
-          emissiveIntensity: isSel ? 0.5 : 0.15,
-          roughness: 0.3,
-        })
-      );
-      machine.position.y = 0.28 + h / 2;
-      g.add(machine);
+          <rect x="420" y="132" width="204" height="40" rx="10" fill="rgba(217,45,75,0.1)" stroke="#d92d4b" stroke-width="2" />
+          <text x="522" y="156" text-anchor="middle" fill="#d92d4b" font-size="12.5" font-weight="700">딥러닝 (DL, 심층신경망)</text>
+        </svg>
 
-      scene.add(g);
-      mgr.addLabel(p.title, new THREE.Vector3(p.pos[0], 0.4 + h + 0.35, p.pos[2]), isSel ? 'accent-amber' : '');
-      mgr.registerClickable(g, () => {
-        this.selectedCase = idx;
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+          ${cases.map((c, i) => `
+            <div class="case-box" data-c="${i}" style="cursor:pointer;padding:12px;border-radius:12px;border:1.5px solid ${this.selectedCase === i ? '#0066cc' : '#e0e0e0'};background:${this.selectedCase === i ? 'rgba(0,102,204,0.05)' : '#fafafc'}">
+              <div style="font-size:12.5px;font-weight:700;color:#1d1d1f">${c.title}</div>
+              <div style="font-size:11.5px;font-weight:600;color:#0066cc;margin:2px 0">${c.company}</div>
+              <div style="font-size:11.5px;color:#333333;line-height:1.45">${c.desc}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    const el = mgr.show2D(html, 'Ⅰ. AI 개념 및 제조 4대 분야');
+    el.querySelectorAll('.case-box').forEach((b) => {
+      b.addEventListener('click', () => {
+        this.selectedCase = Number(b.dataset.c);
         this.buildScene();
         this.onRefreshUI?.();
       });
@@ -180,24 +131,10 @@ export class Mod01Foundations {
     });
   }
 
-  update(_dt, elapsed) {
-    if (this.lab === 'spectrum' && this.animNodes.length >= 3) {
-      this.animNodes[0].rotation.y = elapsed * 0.25;
-      this.animNodes[1].rotation.y = -elapsed * 0.4;
-      this.animNodes[2].scale.setScalar(1 + Math.sin(elapsed * 2.5) * 0.05);
-    }
-  }
-
   getSidebarConfig(refresh) {
     this.onRefreshUI = refresh;
-    const cases = [
-      { name: '고원금속 (단조프레스)', desc: '무선 진동센서 주파수 대역 분석으로 부품 파손 약 1시간 전 예측 (설비 예지보전 PdM).' },
-      { name: '(주)켐프 (도금공정)', desc: '전류·시간·두께 등 공정 조건 분석으로 최적 생산 조건 도출, 불량률 32% → 5% 감소.' },
-      { name: '조선내화(주) (X-ray 검사)', desc: '내화물 X-ray 검사 영상에 객체 인식 AI를 적용해 미세 결함 검출 정확도 향상·시간 단축.' },
-      { name: '대명씨엔에스(주) (프레스 금형)', desc: '프레스 소리 데이터 주파수 분석으로 금형 수명을 예측해 비가동 감소 및 생산성 10% 향상.' },
-    ];
     const aiTypes = {
-      weak: { title: '약한 인공지능 (ANI, Narrow AI)', text: '정해진 규칙·특정 과업 범위 내에서 작동 (불량품 검사 AI, 지능형 CCTV, 번역).' },
+      weak: { title: '약한 인공지능 (ANI, Narrow AI)', text: '정해진 규칙·특정 과업 범위 내에서 작동 (지능형 CCTV, 번역, 스팸 필터링, 불량품 검사 AI).' },
       strong: { title: '강한 인공지능 (AGI, General AI)', text: '인간과 동등한 인지·추론·감정·범용 문제해결 능력 (영화 속 자비스). ※존 설(1980)의 철학적 강한 AI와 범용 AI는 구분됨.' },
       super: { title: '초인공지능 (ASI, Super AI)', text: '사고와 행동 모든 면에서 인간의 능력을 능가하는 단계 (현재 가설 단계).' },
     };
@@ -206,17 +143,13 @@ export class Mod01Foundations {
     return {
       unitTag: 'UNIT Ⅰ · 산업 인공지능 기초',
       title: '산업 인공지능 기초',
-      subtitle: 'AI⊃ML⊃DL 포함관계, 제조업 4대 활용 분야, AI 발전사(봄과 겨울)',
+      subtitle: 'AI 정의·분류, 제조업 4대 활용 및 등대공장, AI 발전사(봄과 겨울)',
       labs: [
-        { id: 'spectrum', label: 'AI 스펙트럼 & 제조 4대 분야' },
+        { id: 'spectrum', label: 'AI 스펙트럼 · 제조 4대 분야' },
         { id: 'timeline', label: 'AI의 봄·겨울 타임라인' },
       ],
       activeLab: this.lab,
-      onLabChange: (id) => {
-        this.lab = id;
-        this.buildScene();
-        refresh();
-      },
+      onLabChange: (id) => { this.lab = id; this.buildScene(); refresh(); },
       html: this.lab === 'spectrum' ? `
         <div class="card">
           <div class="card-title">인간 활동 유사성에 따른 분류 (ISO/IEC 22989)</div>
@@ -227,14 +160,15 @@ export class Mod01Foundations {
           </div>
           <p><strong>${aiTypes[this.aiLevel].title}</strong><br/>${aiTypes[this.aiLevel].text}</p>
         </div>
-        <div class="card">
-          <div class="card-title">제조업 AI 활용 4대 분야 (3D 기둥 클릭 가능)</div>
-          <p><strong>${cases[this.selectedCase].name}</strong></p>
-          <p style="margin-top:4px">${cases[this.selectedCase].desc}</p>
-        </div>
-        <div class="callout">
-          <strong>포함 관계:</strong> 인공지능(AI) &gt; 머신러닝(ML) &gt; 딥러닝(DL). 현재 제조 현장의 불량 검출·예지보전은 대부분 <strong>약한(좁은) AI</strong>입니다.
-        </div>
+        <details class="card" open>
+          <summary class="card-title" style="cursor:pointer">인공지능의 주요 정의 & WEF 등대공장</summary>
+          <ul>
+            <li><strong>NCS:</strong> 의사결정·문제해결·학습 등 사람 지능 활동의 컴퓨터 자동화</li>
+            <li><strong>존 매카시(1956):</strong> 지능적인 기계를 만드는 과학이자 공학</li>
+            <li><strong>러셀과 노빅:</strong> 환경을 지각하고 행동을 수행하는 지능적 에이전트 연구</li>
+            <li><strong>WEF 등대공장:</strong> 2020년 18곳(Foton Cummins, GE Healthcare, 인피니언, AGCO, GSK) → 2026년 전 세계 238곳(국내 LS일렉트릭·LG전자 등)</li>
+          </ul>
+        </details>
       ` : `
         <div class="card">
           <div class="card-title">선택된 시대: ${m.year} (${m.phase})</div>
@@ -244,18 +178,15 @@ export class Mod01Foundations {
         <div class="card">
           <div class="card-title">AI가 다시 주목받는 3가지 이유</div>
           <ul>
-            <li><strong>빅데이터:</strong> SNS·영상·공장 IoT 센서 데이터 폭증</li>
-            <li><strong>컴퓨팅 기술:</strong> GPU와 클라우드 대규모 연산</li>
-            <li><strong>공유 문화:</strong> 논문·코드·데이터셋·오픈소스(Llama 등)</li>
+            <li><strong>빅데이터:</strong> SNS·영상·검색기록·공장 센서 데이터 폭증</li>
+            <li><strong>컴퓨팅 기술:</strong> GPU와 클라우드 기반 대규모 빠른 연산</li>
+            <li><strong>공유 문화:</strong> 논문·코드·데이터셋·오픈소스(Llama 등) 공개</li>
           </ul>
         </div>
       `,
       bind: (container) => {
         container.querySelectorAll('[data-lvl]').forEach((b) => {
-          b.addEventListener('click', () => {
-            this.aiLevel = b.dataset.lvl;
-            refresh();
-          });
+          b.addEventListener('click', () => { this.aiLevel = b.dataset.lvl; refresh(); });
         });
       },
     };
