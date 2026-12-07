@@ -374,10 +374,29 @@ html, body {
 }
 
 .side-header {
-  padding: 18px 20px 14px;
+  padding: 16px 20px 14px;
   background: var(--canvas);
   border-bottom: 1px solid var(--hairline);
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.side-header-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.mascot-sticker {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  flex-shrink: 0;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.08));
 }
 
 .unit-tag {

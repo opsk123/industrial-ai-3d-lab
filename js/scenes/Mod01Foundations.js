@@ -81,9 +81,9 @@ export class Mod01Foundations {
     const W = 720;
     const H = 310;
     const pts = TIMELINE.map((m, i) => ({
+      ...m,
       x: 55 + (i / (TIMELINE.length - 1)) * (W - 110),
       y: H - 55 - (m.y / 5.4) * (H - 95),
-      ...m,
       idx: i,
     }));
     const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');

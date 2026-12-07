@@ -10,6 +10,18 @@ import { Mod06VisionAI } from './scenes/Mod06VisionAI.js';
 import { Mod07EthicsXai } from './scenes/Mod07EthicsXai.js';
 import { Mod08ProjectTwin } from './scenes/Mod08ProjectTwin.js';
 
+const MASCOTS = {
+  hub: './assets/characters/01_wave_hello.png',
+  mod01: './assets/characters/07_study_glasses_books.png',
+  mod02: './assets/characters/12_snack_bag.png',
+  mod03: './assets/characters/10_glasses_salute.png',
+  mod04: './assets/characters/14_waving_small.png',
+  mod05: './assets/characters/20_magical_wand.png',
+  mod06: './assets/characters/21_sofa_phone.png',
+  mod07: './assets/characters/15_heart_hold.png',
+  mod08: './assets/characters/23_shark_costume.png',
+};
+
 const ROUTES = [
   { id: 'hub', label: '허브 맵', factory: (nav) => new HubFactoryScene(nav) },
   { id: 'mod01', label: 'Ⅰ. AI 기초', factory: () => new Mod01Foundations() },
@@ -47,11 +59,15 @@ function renderNav() {
 function renderSidebar() {
   if (!currentModule) return;
   const cfg = currentModule.getSidebarConfig(renderSidebar);
+  const mascotSrc = MASCOTS[currentRouteId] || MASCOTS.hub;
 
   sideHeader.innerHTML = `
-    <span class="unit-tag">${cfg.unitTag}</span>
-    <h1>${cfg.title}</h1>
-    <p>${cfg.subtitle}</p>
+    <div class="side-header-text">
+      <span class="unit-tag">${cfg.unitTag}</span>
+      <h1>${cfg.title}</h1>
+      <p>${cfg.subtitle}</p>
+    </div>
+    <img class="mascot-sticker" src="${mascotSrc}" alt="학습 가이드 캐릭터" />
   `;
 
   labTabs.innerHTML = (cfg.labs || [])
