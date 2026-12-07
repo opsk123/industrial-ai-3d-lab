@@ -1,7 +1,7 @@
 import { SceneManager } from './engine/SceneManager.js';
 import { APPS_SCRIPT_URL } from './config.js';
 import { HubFactoryScene } from './scenes/HubFactoryScene.js';
-import { Mod01Foundations } from './scenes/Mod01Foundations.js';
+import { Mod01Foundations } from './scenes/Mod01Foundations.js?v=2';
 import { Mod02DataPipeline } from './scenes/Mod02DataPipeline.js';
 import { Mod03EdaPreprocess } from './scenes/Mod03EdaPreprocess.js';
 import { Mod04MachineLearn } from './scenes/Mod04MachineLearn.js';
